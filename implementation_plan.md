@@ -1,21 +1,34 @@
-# Debug Product Update Issue
+# Update Best Seller Grid Content
 
-The user is reporting that product updates in the Admin panel are not saving to the database. I will add logging to the backend to verify the data received and the result of the SQL update.
+The user wants to remove the price from the best seller grid items and instead display the Product Name, Category, and Description.
 
 ## User Review Required
 
 > [!NOTE]
-> This is a debugging step. I am adding logs to the backend to trace the data flow.
+> I will replace the Price display with Category and Description.
+> The layout will be adjusted to accommodate the additional text.
 
 ## Proposed Changes
 
-### Backend
+### Frontend
 
-#### [MODIFY] [admin.js](file:///c:/test_ai/thaiherb/backend/routes/admin.js)
-- Add `console.log` in `PUT /products/:id` to show `req.body` and `req.params`.
-- Add `console.log` to show the result of the update query.
+#### [MODIFY] [Home.jsx](file:///c:/test_ai/thaiherb1/src/pages/Home.jsx)
+- In `best-seller-grid-small` loop:
+    - Keep `product.name`.
+    - Remove `product.price`.
+    - Add `product.category` (e.g., as a subtitle or small tag).
+    - Add `product.description` (truncated if necessary).
+
+#### [MODIFY] [Home.css](file:///c:/test_ai/thaiherb1/src/pages/Home.css)
+- Add or update styles for:
+    - `.small-product-category`: Smaller font, maybe gray or designated color.
+    - `.small-product-desc`: Font size for details, limit lines to prevent layout breaking (using `line-clamp`).
 
 ## Verification Plan
 
 ### Manual Verification
-1.  I will use `curl` to simulate a product update and check the server logs.
+1. Open Homepage.
+2. Check the 4 items in the Best Seller grid.
+3. Verify they show Name, Category, and Description.
+4. Verify Price is GONE.
+5. Check visual spacing and "Shop" button alignment.

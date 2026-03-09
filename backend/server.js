@@ -64,3 +64,19 @@ app.listen(PORT, () => {
     console.log(`   Health check: http://localhost:${PORT}/api/health`);
     console.log(`   Products API: http://localhost:${PORT}/api/products\n`);
 });
+
+
+
+// Keep process alive
+setInterval(() => {
+    // Keep-alive
+}, 1000 * 60 * 60);
+
+process.on('exit', (code) => {
+    console.log(`Process exited with code: ${code}`);
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+});
+

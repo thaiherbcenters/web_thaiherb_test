@@ -1,0 +1,92 @@
+/* Floating Social Sidebar */
+.floating-social {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+    align-items: flex-end;
+}
+
+.floating-social-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 50px;
+    height: 50px;
+    padding-right: 12px;
+    border-radius: 10px 0 0 10px;
+    color: white;
+    transition: width 0.3s ease;
+    text-decoration: none;
+    box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.floating-social-link svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+/* Text label - hidden by default */
+.floating-social-text {
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-right: 0;
+    transition: width 0.3s ease, opacity 0.3s ease, margin-right 0.3s ease;
+}
+
+/* Hover - ONLY the hovered item expands */
+.floating-social-link:hover {
+    width: 150px;
+    box-shadow: -4px 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.floating-social-link:hover .floating-social-text {
+    width: auto;
+    opacity: 1;
+    margin-right: 12px;
+}
+
+/* Brand Colors - Always visible */
+.floating-social-link.line {
+    background: #00B900;
+}
+
+.floating-social-link.facebook {
+    background: #1877F2;
+}
+
+.floating-social-link.tiktok {
+    background: #000000;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .floating-social-link {
+        width: 45px;
+        height: 45px;
+        padding-right: 10px;
+    }
+
+    .floating-social-link svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .floating-social-link:hover {
+        width: 130px;
+    }
+
+    .floating-social-text {
+        font-size: 0.85rem;
+    }
+}

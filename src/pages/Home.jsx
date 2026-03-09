@@ -1,443 +1,565 @@
+﻿import React from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useState, useRef } from 'react';
-import ImageSlider from '../components/ImageSlider';
-import Standards from '../components/Standards';
-import { useTranslation } from '../hooks/useTranslation';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay } from 'swiper/modules';
+import 'swiper/css';
 import './Home.css';
-
+import { products } from '../data/products';
 
 const Home = () => {
-    const { t, language } = useTranslation();
-    const [scrollPosition, setScrollPosition] = useState(0);
-    const newsContainerRef = useRef(null);
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [showMourning, setShowMourning] = useState(false);
 
-    // News with translations
-    const getNews = () => [
+    const closeMourning = () => {
+        setShowMourning(false);
+    };
+
+    // Scroll Animation for Herbal Inhaler
+    const inhalerRef = React.useRef(null);
+    const [isInhalerVisible, setIsInhalerVisible] = useState(false);
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsInhalerVisible(true);
+                    observer.disconnect(); // Animate once
+                }
+            },
+            { threshold: 0.3 } // Trigger when 30% visible
+        );
+
+        if (inhalerRef.current) {
+            observer.observe(inhalerRef.current);
+        }
+
+        return () => observer.disconnect();
+    }, []);
+
+    // Hero slides - ใส่ภาพเองได้
+    const heroSlides = [
         {
             id: 1,
-            image: '/images/news-1.jpg',
-            date: language === 'th' ? '20 ธ.ค. 2567' : language === 'en' ? 'Dec 20, 2024' : '2024年12月20日',
-            title: language === 'th' ? 'ไทยเฮิร์บเซ็นเตอร์ ผ่านการรับรอง GMP'
-                : language === 'en' ? 'Thai Herb Centers Receives GMP Certification'
-                    : '泰国草药中心获得GMP认证',
-            description: language === 'th' ? 'โรงงานของเราได้รับการรับรองมาตรฐาน GMP จาก อย. เป็นที่เรียบร้อย'
-                : language === 'en' ? 'Our factory has been certified to GMP standards by the FDA.'
-                    : '我们的工厂已获得FDA的GMP标准认证。',
-            category: language === 'th' ? 'ข่าวสาร' : language === 'en' ? 'News' : '新闻'
+            image: '', // ใส่ path รูปภาพ hero slide 1
+            badge: 'Thai Herb Centers',
+            title: 'จำหน่ายสมุนไพร',
+            subtitle: 'ไทยเฮิร์บ เซ็นเตอร์',
+            description: '100% Organic For Healthy Choices, Happy Living!'
         },
         {
             id: 2,
-            image: '/images/news-2.jpg',
-            date: language === 'th' ? '15 ธ.ค. 2567' : language === 'en' ? 'Dec 15, 2024' : '2024年12月15日',
-            title: language === 'th' ? 'งานแสดงสินค้า OTOP City 2024'
-                : language === 'en' ? 'OTOP City 2024 Exhibition'
-                    : 'OTOP City 2024展览会',
-            description: language === 'th' ? 'พบกับบูธสินค้าสมุนไพรของเราในงาน OTOP City ที่อิมแพค เมืองทองธานี'
-                : language === 'en' ? 'Visit our herbal product booth at OTOP City, IMPACT Muang Thong Thani.'
-                    : '欢迎参观我们在IMPACT蒙通他尼OTOP City的草药产品展位。',
-            category: language === 'th' ? 'กิจกรรม' : language === 'en' ? 'Events' : '活动'
-        },
-        {
-            id: 3,
-            image: '/images/news-3.jpg',
-            date: language === 'th' ? '10 ธ.ค. 2567' : language === 'en' ? 'Dec 10, 2024' : '2024年12月10日',
-            title: language === 'th' ? 'เปิดตัวผลิตภัณฑ์ใหม่ น้ำมันสมุนไพร'
-                : language === 'en' ? 'New Product Launch: Herbal Oil'
-                    : '新产品发布：草药油',
-            description: language === 'th' ? 'ผลิตภัณฑ์น้ำมันสมุนไพรสูตรใหม่ บรรเทาอาการปวดเมื่อย'
-                : language === 'en' ? 'New herbal oil formula for pain and muscle relief.'
-                    : '新配方草药油，缓解疼痛和肌肉酸痛。',
-            category: language === 'th' ? 'ข่าวสาร' : language === 'en' ? 'News' : '新闻'
-        },
-        {
-            id: 4,
-            image: '/images/news-4.jpg',
-            date: language === 'th' ? '5 ธ.ค. 2567' : language === 'en' ? 'Dec 5, 2024' : '2024年12月5日',
-            title: language === 'th' ? 'อบรมการปลูกสมุนไพรอินทรีย์'
-                : language === 'en' ? 'Organic Herb Cultivation Training'
-                    : '有机草药种植培训',
-            description: language === 'th' ? 'จัดอบรมให้ความรู้แก่เกษตรกรในพื้นที่เรื่องการปลูกสมุนไพรแบบอินทรีย์'
-                : language === 'en' ? 'Training local farmers on organic herb cultivation methods.'
-                    : '培训当地农民有机草药种植方法。',
-            category: language === 'th' ? 'กิจกรรม' : language === 'en' ? 'Events' : '活动'
-        },
-        {
-            id: 5,
-            image: '/images/news-5.jpg',
-            date: language === 'th' ? '1 ธ.ค. 2567' : language === 'en' ? 'Dec 1, 2024' : '2024年12月1日',
-            title: language === 'th' ? 'รางวัลผลิตภัณฑ์ยอดเยี่ยม'
-                : language === 'en' ? 'Best Product Award'
-                    : '最佳产品奖',
-            description: language === 'th' ? 'ได้รับรางวัลผลิตภัณฑ์สมุนไพรยอดเยี่ยมจากกระทรวงสาธารณสุข'
-                : language === 'en' ? 'Received the Best Herbal Product Award from the Ministry of Public Health.'
-                    : '获得卫生部颁发的最佳草药产品奖。',
-            category: language === 'th' ? 'ข่าวสาร' : language === 'en' ? 'News' : '新闻'
+            image: '', // ใส่ path รูปภาพ hero slide 2
+            badge: 'Thai Herb Centers',
+            title: 'ผลิตภัณฑ์สมุนไพร',
+            subtitle: 'มาตรฐานสากล',
+            description: 'รับผลิต OEM ODM ครบวงจร'
         }
     ];
 
-    const news = getNews();
+    // Auto slide
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+        }, 5000);
+        return () => clearInterval(timer);
+    }, [heroSlides.length]);
 
-    const scrollNews = (direction) => {
-        const container = newsContainerRef.current;
-        if (container) {
-            const scrollAmount = 320;
-            const newPosition = direction === 'left'
-                ? Math.max(0, scrollPosition - scrollAmount)
-                : scrollPosition + scrollAmount;
-
-            container.scrollTo({
-                left: newPosition,
-                behavior: 'smooth'
-            });
-            setScrollPosition(newPosition);
-        }
+    const nextSlide = () => {
+        setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
     };
 
-    const handleScroll = () => {
-        if (newsContainerRef.current) {
-            setScrollPosition(newsContainerRef.current.scrollLeft);
-        }
+    const prevSlide = () => {
+        setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
     };
 
-    // Services with translations
-    const getServices = () => [
-        {
-            icon: '/images/service-oem.png',
-            title: language === 'th' ? 'รับทำ OEM' : language === 'en' ? 'OEM Services' : 'OEM代工',
-            description: language === 'th'
-                ? 'รับผลิตสินค้าสมุนไพรและเครื่องสำอางตามแบรนด์ของคุณ ออกแบบสูตร, บรรจุภัณฑ์, ผลิตตามมาตรฐาน GMP'
-                : language === 'en'
-                    ? 'Custom herbal and cosmetic products for your brand. Formula design, packaging, and GMP-certified production.'
-                    : '为您的品牌定制草药和化妆品。配方设计、包装和GMP认证生产。',
-            link: '/oem'
-        },
-        {
-            icon: '/images/service-products.png',
-            title: language === 'th' ? 'จำหน่าย' : language === 'en' ? 'Products' : '产品销售',
-            description: language === 'th'
-                ? 'จำหน่ายผลิตภัณฑ์สมุนไพรคุณภาพสูง ทั้งปลีกและส่ง พร้อมบริการจัดส่งทั่วประเทศ'
-                : language === 'en'
-                    ? 'High-quality herbal products, retail and wholesale. Nationwide delivery service.'
-                    : '高品质草药产品，零售和批发。全国配送服务。',
-            link: '/products'
-        },
-        {
-            icon: '/images/service-registration.png',
-            title: language === 'th' ? 'ขึ้นทะเบียน' : language === 'en' ? 'Registration' : '注册服务',
-            description: language === 'th'
-                ? 'จดทะเบียน อย., ขึ้นทะเบียน GMP, จด อ.ย., ขอใบอนุญาตผลิต, ออกแบบแบรนด์และบรรจุภัณฑ์ครบวงจร'
-                : language === 'en'
-                    ? 'FDA registration, GMP certification, production licenses, complete brand and packaging design.'
-                    : 'FDA注册、GMP认证、生产许可证、完整的品牌和包装设计。',
-            link: '/contact'
-        }
+    // Certificates
+    const standards = [
+        { id: 1, image: "/images/logocertificate/logo1.png", title: "Thailand Trust Mark", desc: "สัญลักษณ์แห่งความเป็นเลิศและความเชื่อมั่นในคุณภาพสินค้าไทย" },
+        { id: 2, image: "/images/logocertificate/logo2.png", title: "GMP Certified", desc: "หลักเกณฑ์วิธีการที่ดีในการผลิตอาหารและยา ปลอดภัยตามมาตรฐานสากล" },
+        { id: 3, image: "/images/logocertificate/logo3.png", title: "Green Industry", desc: "อุตสาหกรรมสีเขียว ระดับที่ 2 เป็นมิตรกับชุมชนและสิ่งแวดล้อม" },
+        { id: 4, image: "/images/logocertificate/logo4.png", title: "TLS 8001", desc: "มาตรฐานแรงงานไทย (Thai Labour Standard)" },
+        { id: 5, image: "/images/logocertificate/logo5.png", title: "Made in Thailand", desc: "สินค้ามาตรฐานที่ผลิตในประเทศไทย" },
+        { id: 6, image: "/images/logocertificate/logo6.png", title: "OTOP 5 Stars", desc: "สินค้าหนึ่งตำบล หนึ่งผลิตภัณฑ์ ระดับ 5 ดาว" },
+        { id: 7, image: "/images/logocertificate/logo7.png", title: "Halal Certified", desc: "ได้รับการรับรองมาตรฐานฮาลาล ถูกต้องตามหลักศาสนาอิสลาม" },
+        { id: 8, image: "/images/logocertificate/logo8.png", title: "Premium Herbal Products", desc: "ผลิตภัณฑ์สมุนไพรคุณภาพ (Premium Herbal Products)" },
+        { id: 9, image: "/images/logocertificate/logo9.png", title: "ISO 9001:2015", desc: "ระบบบริหารงานคุณภาพมาตรฐานสากล" },
+        { id: 10, image: "/images/logocertificate/logo10.png", title: "ISO 14001:2015", desc: "มาตรฐานระบบการจัดการสิ่งแวดล้อม" }
     ];
 
-    const services = getServices();
-
-    const certContainerRef = useRef(null);
-    const fbContainerRef = useRef(null);
-
-    const scrollCert = (direction) => {
-        const container = certContainerRef.current;
-        if (container) {
-            const scrollAmount = 350;
-            const newPosition = direction === 'left'
-                ? Math.max(0, container.scrollLeft - scrollAmount)
-                : container.scrollLeft + scrollAmount;
-
-            container.scrollTo({
-                left: newPosition,
-                behavior: 'smooth'
-            });
-        }
-    };
-
-    const scrollFb = (direction) => {
-        const container = fbContainerRef.current;
-        if (container) {
-            const scrollAmount = 380;
-            const newPosition = direction === 'left'
-                ? Math.max(0, container.scrollLeft - scrollAmount)
-                : container.scrollLeft + scrollAmount;
-
-            container.scrollTo({
-                left: newPosition,
-                behavior: 'smooth'
-            });
-        }
-    };
-
-    const certImages = [
-        '/images/certificate/certificate_1.png',
-        '/images/certificate/certificate_2.png',
-
-        '/images/certificate/certificate_3.jpg',
-        '/images/certificate/certificate_4.png',
-        '/images/certificate/certificate_5.png',
-        '/images/certificate/certificate_6.png',
-        '/images/certificate/certificate_7.png',
-        '/images/certificate/certificate_8.png',
-        '/images/certificate/certificate_9.jpg',
-        '/images/certificate/certificate_10.png',
-        '/images/certificate/certificate_11.png',
-        '/images/certificate/certificate_12.png',
-        '/images/certificate/certificate_13.png',
-        '/images/certificate/certificate_14.png',
-        '/images/certificate/certificate_15.png',
-        '/images/certificate/certificate_16.png',
-        '/images/certificate/certificate_17.png',
-        '/images/certificate/certificate_18.png',
-        '/images/certificate/certificate_19.png',
-        '/images/certificate/certificate_20.png',
-        '/images/certificate/certificate_21.png',
-        '/images/certificate/certificate_22.png',
-        '/images/certificate/certificate_23.png',
-        '/images/certificate/certificate_24.png',
-        '/images/certificate/certificate_25.JPG',
-        '/images/certificate/certificate_26.JPG',
-        '/images/certificate/certificate_27.JPG',
-        '/images/certificate/certificate_28.JPG',
-        '/images/certificate/certificate_29.jpg',
-        '/images/certificate/certificate_30.jpg',
-        '/images/certificate/certificate_31.jpg'
+    const certificates = [
+        { id: 1, image: '/images/certificate/certificate_1.png', name: 'Certificate 1' },
+        { id: 2, image: '/images/certificate/certificate_2.png', name: 'Certificate 2' },
+        { id: 3, image: '/images/certificate/certificate_3.jpg', name: 'Certificate 3' },
+        { id: 4, image: '/images/certificate/certificate_4.png', name: 'Certificate 4' },
+        { id: 5, image: '/images/certificate/certificate_5.png', name: 'Certificate 5' },
+        { id: 6, image: '/images/certificate/certificate_6.png', name: 'Certificate 6' },
+        { id: 7, image: '/images/certificate/certificate_7.png', name: 'Certificate 7' },
+        { id: 8, image: '/images/certificate/certificate_8.png', name: 'Certificate 8' },
+        { id: 9, image: '/images/certificate/certificate_9.jpg', name: 'Certificate 9' },
+        { id: 10, image: '/images/certificate/certificate_10.png', name: 'Certificate 10' },
+        { id: 11, image: '/images/certificate/certificate_11.png', name: 'Certificate 11' },
+        { id: 12, image: '/images/certificate/certificate_12.png', name: 'Certificate 12' },
+        { id: 13, image: '/images/certificate/certificate_13.png', name: 'Certificate 13' },
+        { id: 14, image: '/images/certificate/certificate_14.png', name: 'Certificate 14' },
+        { id: 15, image: '/images/certificate/certificate_15.png', name: 'Certificate 15' },
+        { id: 16, image: '/images/certificate/certificate_16.png', name: 'Certificate 16' },
+        { id: 17, image: '/images/certificate/certificate_17.png', name: 'Certificate 17' },
+        { id: 18, image: '/images/certificate/certificate_18.png', name: 'Certificate 18' },
+        { id: 19, image: '/images/certificate/certificate_19.png', name: 'Certificate 19' },
+        { id: 20, image: '/images/certificate/certificate_20.png', name: 'Certificate 20' },
+        { id: 21, image: '/images/certificate/certificate_21.png', name: 'Certificate 21' },
+        { id: 22, image: '/images/certificate/certificate_22.png', name: 'Certificate 22' },
+        { id: 23, image: '/images/certificate/certificate_23.png', name: 'Certificate 23' },
+        { id: 24, image: '/images/certificate/certificate_24.png', name: 'Certificate 24' },
+        { id: 25, image: '/images/certificate/certificate_25.JPG', name: 'Certificate 25' },
+        { id: 26, image: '/images/certificate/certificate_26.JPG', name: 'Certificate 26' },
+        { id: 27, image: '/images/certificate/certificate_27.JPG', name: 'Certificate 27' },
+        { id: 28, image: '/images/certificate/certificate_28.JPG', name: 'Certificate 28' },
+        { id: 29, image: '/images/certificate/certificate_29.jpg', name: 'Certificate 29' },
+        { id: 30, image: '/images/certificate/certificate_30.jpg', name: 'Certificate 30' },
+        { id: 31, image: '/images/certificate/certificate_31.jpg', name: 'Certificate 31' },
     ];
+
+    // Categories
+    const categories = [
+        { id: 1, image: '', title: 'ผลิตภัณฑ์อาหารเสริม', subtitle: 'ประเภทแคปซูล' },
+        { id: 2, image: '', title: 'ผลิตภัณฑ์', subtitle: 'ดูแลผิวหน้า' },
+    ];
+
+    const getTagClass = (tag) => {
+        if (tag === 'ขายดี') return 'tag-hot';
+        if (tag === 'ใหม่') return 'tag-new';
+        if (tag === 'แนะนำ') return 'tag-recommend';
+        return '';
+    };
 
     return (
         <div className="home-page">
-            {/* Hero Section - Unified Design */}
-            <section className="hero">
-                <div className="container">
-                    <div className="hero-content">
-                        <div className="hero-glass-card">
-                            <h1>
-                                <span className="d-block animate-slide-in delay-1">
-                                    {language === 'th' ? 'วิสาหกิจชุมชน' : language === 'en' ? 'Community Enterprise' : '社区企业'}
-                                </span>
-                                <span className="text-white d-block animate-slide-in delay-2">
-                                    {language === 'th' ? 'ไทย เฮิร์บ เซ็นเตอร์' : language === 'en' ? 'Thai Herb Centers' : '泰国草药中心'}
-                                </span>
-                                <span className="text-white d-block animate-slide-in delay-3">THAI HERB CENTERS</span>
-                            </h1>
+            {/* ==================== Mourning Popup ==================== */}
+            {showMourning && (
+                <div className="mourning-overlay" onClick={closeMourning}>
+                    <div className="mourning-container" onClick={(e) => e.stopPropagation()}>
+                        <button className="mourning-close-btn" onClick={closeMourning}>&times;</button>
+                        {/* Placeholder for Mourning Image - User to replace src */}
+                        <img
+                            src="/images/mourning.png"
+                            alt="Mourning"
+                            className="mourning-img"
+                        />
+                        <div className="mourning-footer-text">
+                            เข้าสู่เว็บไซต์
+                            <button className="enter-site-btn" onClick={closeMourning}>Enter Site</button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
-                            <p className="hero-description">
-                                <span className="hero-subtitle-box">
-                                    {language === 'th' ? 'โรงงานผลิตสมุนไพร มาตรฐานระดับสากล'
-                                        : language === 'en' ? 'International Standard Herbal Manufacturing'
-                                            : '国际标准草药制造厂'}
-                                </span>
-                                <br />
+            {/* ==================== Hero Section (Split Layout) ==================== */}
+            <section className="hero-section">
+                <div className="hero-container">
+                    {/* Left Side: Content */}
+                    <div className="hero-left">
+                        <div className="hero-badges">
+                            <span className="hero-badge-pill">Thai Herb Centers</span>
+                        </div>
 
+                        <h1 className="hero-main-title">
+                            วิสาหกิจชุมชน<br />
+                            <span className="hero-sub-title">ไทย เฮิร์บ เซ็นเตอร์</span>
+                        </h1>
+
+                        <p className="hero-tagline">THAI HERB CENTERS</p>
+
+                        <div className="hero-left-bottom">
+                            {/* Product Showcase Image Group */}
+                            {/* Removed Product Showcase and Box Placeholder from here */}
+                        </div>
+                    </div>
+
+                    {/* Right Side: Sliding Image Grid (2 Rows) */}
+                    <div className="hero-right">
+                        <div className="sliding-grid-container">
+                            {/* Row 1: Sliding Left (Images 1-4) */}
+                            <div className="sliding-row row-top">
+                                <div className="sliding-track track-left">
+                                    {/* Set 1 */}
+                                    <div className="grid-item item-1"></div>
+                                    <div className="grid-item item-2"></div>
+                                    <div className="grid-item item-3"></div>
+                                    <div className="grid-item item-4"></div>
+                                    {/* Set 2 (Duplicate) */}
+                                    <div className="grid-item item-1"></div>
+                                    <div className="grid-item item-2"></div>
+                                    <div className="grid-item item-3"></div>
+                                    <div className="grid-item item-4"></div>
+                                </div>
+                            </div>
+
+                            {/* Row 2: Sliding Right (Images 5-8) */}
+                            <div className="sliding-row row-bottom">
+                                <div className="sliding-track track-right">
+                                    {/* Set 1 */}
+                                    <div className="grid-item item-5"></div>
+                                    <div className="grid-item item-6"></div>
+                                    <div className="grid-item item-7"></div>
+                                    <div className="grid-item item-8"></div>
+                                    {/* Set 2 (Duplicate) */}
+                                    <div className="grid-item item-5"></div>
+                                    <div className="grid-item item-6"></div>
+                                    <div className="grid-item item-7"></div>
+                                    <div className="grid-item item-8"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ==================== OEM Banner ==================== */}
+            <section className="oem-banner-strip">
+                {/* Desktop View */}
+                <div className="oem-desktop-only">
+                    <div className="oem-image-container">
+                        <img
+                            src="/images/hero-products.png"
+                            alt="Thai Herb Products"
+                            className="hero-products-img-moved"
+                        />
+                    </div>
+                    <div className="oem-content">
+                        <span className="oem-label">OEM</span>
+                        <span className="oem-message">
+                            เริ่มต้น <strong>1,000 บาท</strong> ก็สามารถเป็นเจ้าของแบรนด์สินค้าสมุนไพรได้ง่ายๆ
+                        </span>
+                    </div>
+                </div>
+
+                {/* Mobile View */}
+                <div className="oem-mobile-only">
+                    <img src="/images/alloem.png" alt="OEM Services Mobile" className="oem-mobile-img" />
+                </div>
+            </section>
+
+            {/* ==================== New Year 2026 Banner ==================== */}
+            <section className="newyear-banner">
+                <picture>
+                    {/* รูปสำหรับมือถือ (หน้าจอ ≤768px) */}
+                    <source
+                        media="(max-width: 768px)"
+                        srcSet="/images/newyear2026-mobile.png"
+                    />
+                    {/* รูปสำหรับ Desktop */}
+                    <img
+                        src="/images/newyear2026.png"
+                        alt="Happy New Year 2026"
+                        className="newyear-banner-img"
+                    />
+                </picture>
+            </section>
+
+            {/* ==================== Contact Footer Strip ==================== */}
+            <section className="contact-footer-strip">
+                <div className="scroll-internal-container">
+                    <div className="scroll-track">
+                        {/* Set 1 */}
+                        <div className="contact-group">
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                        </div>
+                        {/* Set 2 (Duplicate) */}
+                        <div className="contact-group">
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                            <div className="contact-item">
+                                <span className="contact-label">ติดต่อสั่งซื้อ</span>
+                                <span className="contact-number">📞 086-899-8058</span>
+                                <span className="contact-time">(เวลาทำการ 10.00-19.00น.)</span>
+                            </div>
+                            <span className="separator">•</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ==================== Welcome Bottom Strip ==================== */}
+            <section className="welcome-strip welcome-strip-customer">
+                <div className="scroll-internal-container">
+                    <div className="scroll-track">
+                        {/* Set 1 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 2 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 3 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 4 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 5 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 6 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 7 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                        {/* Set 8 */}
+                        <div className="welcome-text">
+                            ยินดีต้อนรับลูกค้าทุกท่าน <span className="smile-icon">😊</span> ที่สนับสนุนเรา
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ==================== Herb Knowledge Section ==================== */}
+            <section className="herb-knowledge">
+                <div className="knowledge-container">
+                    <div className="knowledge-content">
+                        <span className="knowledge-tag">ไทย เฮิร์บ เซ็นเตอร์/</span>
+                        <h2 className="knowledge-title">
+                            " พัฒนาองค์ความรู้ <br />
+                            เชิดชูสมุนไพรไทย <br />
+                            ใส่ใจบริการมวลชน <br />
+                            ก้าวสู่สากลอย่างยั่งยืน "
+                        </h2>
+                        <p className="knowledge-subtitle">ธวัช จรุงพิรวงศ์</p>
+                        <p className="knowledge-desc">
+                            ประธานวิสาหกิจชุมชนไทย เฮิร์บ เซ็นเตอร์ <br />
+                            ที่ปรึกษาสถาบันการแพทย์แผนไทย <br />
+                            กรรมการผลักดันสมุนไพรไทยไปสู่ตลาดโลก
+                        </p>
+                    </div>
+                    <div className="knowledge-image">
+                        {/* ใส่รูปสมุนไพร */}
+                        <img src="/images/ceo_award.png" alt="CEO Award" className="knowledge-image-img" />
+                    </div>
+                </div>
+            </section>
+
+            {/* ==================== About & Standards Split Section ==================== */}
+            <section className="about-standards-split">
+                <div className="split-container">
+                    {/* Left Side: About */}
+                    <div className="split-left">
+                        <div className="about-content">
+                            <h2 className="about-title">
+                                มาตรฐานโรงงาน ระดับสากล
+                            </h2>
+                            <p className="about-desc">
+                                เรามุ่งมั่นพัฒนากระบวนการผลิตด้วยวิธีการที่สะอาด ปลอดภัย และได้มาตรฐานสากล เพื่อส่งมอบผลิตภัณฑ์สมุนไพรคุณภาพสูงให้กับผู้บริโภค
                             </p>
+                        </div>
+                    </div>
 
-
-                            {/* Certifications Banner */}
-                            <div className="hero-certifications">
-                                <img
-                                    src="/images/certifications-banner.png"
-                                    alt={language === 'th' ? 'ได้รับมาตรฐาน GMP, OTOP, Green Industry'
-                                        : language === 'en' ? 'GMP, OTOP, Green Industry Certified'
-                                            : 'GMP、OTOP、绿色工业认证'}
-                                    className="cert-banner-img animate-glow delay-3"
-                                />
-                            </div>
+                    {/* Right Side: Standards Slider */}
+                    <div className="split-right">
+                        <div className="standards-slider-wrapper">
+                            <Swiper
+                                modules={[Autoplay]}
+                                spaceBetween={25}
+                                slidesPerView="auto"
+                                loop={true}
+                                speed={4000}
+                                autoplay={{
+                                    delay: 0,
+                                    disableOnInteraction: false,
+                                    pauseOnMouseEnter: true
+                                }}
+                                className="standards-swiper"
+                            >
+                                {standards.map((item) => (
+                                    <SwiperSlide key={item.id} style={{ width: 'auto' }}>
+                                        <div className="standard-item">
+                                            <img src={item.image} alt={item.title} />
+                                            <div className="standard-info">
+                                                <h4 className="standard-title">{item.title}</h4>
+                                                <p className="standard-desc">{item.desc}</p>
+                                            </div>
+                                        </div>
+                                    </SwiperSlide>
+                                ))}
+                            </Swiper>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Image Slider */}
-            <ImageSlider />
-
-            {/* Standards Section */}
-            <Standards />
-
-            {/* Certifications Section */}
-            <section className="certifications-section section">
-                <div className="container">
-                    <div className="section-title">
-                        <h2>
-                            {language === 'th' ? 'ใบรับรอง' : language === 'en' ? 'Certifications' : '认证证书'}
-                            <span>{language === 'th' ? 'มาตรฐาน' : language === 'en' ? 'Standards' : '标准'}</span>
-                        </h2>
-                    </div>
-
-                    <div className="cert-carousel-wrapper">
-                        <button
-                            className="cert-nav-btn cert-nav-prev"
-                            onClick={() => scrollCert('left')}
-                            aria-label="Previous Certificate"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
-                        </button>
-
-                        <div className="cert-carousel" ref={certContainerRef}>
-                            {certImages.map((img, index) => (
-                                <div key={index} className="cert-item">
-                                    <img src={img} alt={`Certificate ${index + 1}`} />
-                                </div>
-                            ))}
+            {/* ==================== Certificate Section ==================== */}
+            <section className="certificate-section">
+                <div className="split-container">
+                    <div className="split-left">
+                        <div className="certificate-header" style={{ textAlign: 'left', marginBottom: 0 }}>
+                            <h2 className="about-title">
+                                ใบรับรองมาตรฐาน
+                            </h2>
                         </div>
-
-                        <button
-                            className="cert-nav-btn cert-nav-next"
-                            onClick={() => scrollCert('right')}
-                            aria-label="Next Certificate"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
-                        </button>
+                    </div>
+                    <div className="split-right">
+                        <div className="certificate-slider">
+                            <Swiper
+                                modules={[Autoplay]}
+                                spaceBetween={25}
+                                slidesPerView="auto"
+                                loop={true}
+                                speed={4000}
+                                autoplay={{
+                                    delay: 0,
+                                    disableOnInteraction: false,
+                                    pauseOnMouseEnter: true
+                                }}
+                                className="certificate-swiper"
+                            >
+                                {certificates.map((cert) => (
+                                    <SwiperSlide key={cert.id} style={{ width: 'auto' }}>
+                                        <div className="certificate-card">
+                                            <img src={cert.image} alt={cert.name} className="certificate-img" />
+                                        </div>
+                                    </SwiperSlide>
+                                ))}
+                            </Swiper>
+                        </div>
                     </div>
                 </div>
             </section>
+            {/* ==================== Herbal Inhaler Section ==================== */}
+            <section
+                ref={inhalerRef}
+                className={`herbal-inhaler-section ${isInhalerVisible ? 'animate-visible' : ''}`}
+            >
+                <div className="herbal-inhaler-container">
+                    <picture>
+                        <source media="(max-width: 768px)" srcSet="/images/ยาดมสมุนไพร.png" />
+                        <img src="/images/ยาดมสมุนไพรจอใหญ่.png" alt="Herbal Inhaler" className="herbal-inhaler-img" />
+                    </picture>
+                </div>
+            </section>
 
-            {/* Services Section */}
-            <section className="services section">
-                <div className="container">
-                    <div className="section-title">
-                        <h2>
-                            {language === 'th' ? 'บริการของ' : language === 'en' ? 'Our' : '我们的'}
-                            <span>{language === 'th' ? 'เรา' : language === 'en' ? 'Services' : '服务'}</span>
-                        </h2>
-                    </div>
+            {/* ==================== Best Seller Section ==================== */}
+            <section className="best-seller-section">
+                <div className="best-seller-container">
 
-                    <div className="services-list">
-                        {services.map((service, index) => (
-                            <div key={index} className="service-item">
-                                <div className="service-left">
-                                    <h3>{service.title}</h3>
-                                    <div className="service-icon">
-                                        {service.icon.startsWith('/') ? (
-                                            <img src={service.icon} alt={service.title} />
-                                        ) : (
-                                            service.icon
-                                        )}
-                                    </div>
+                    {/* Hero Best Seller Banner (Separated Layers) */}
+                    {products.length > 0 && (
+                        <div className="best-seller-hero-wrapper">
+                            {/* 1. Background Layer (Pink Strip) */}
+                            <div className="pink-background-strip"></div>
+
+                            {/* 2. Content Layer (Text + Image) */}
+                            <div className="hero-content-container">
+                                <div className="hero-text-side">
+                                    <span className="hero-product-tag">The Best Seller</span>
+                                    <h2 className="hero-product-title">{products[0].name}</h2>
+                                    <p className="hero-product-desc">
+                                        {products[0].description || "สุดยอดผลิตภัณฑ์ขายดีอันดับ 1 ที่ลูกค้าไว้วางใจ"}
+                                    </p>
+                                    <Link to={`/products`} className="hero-shop-btn">
+                                        ดูรายละเอียด
+                                    </Link>
                                 </div>
-                                <div className="service-right">
-                                    <p>{service.description}</p>
+                                <div className="hero-image-side">
+                                    <img src="/images/products/hero-turmeric-special.png" alt={products[0].name} className="hero-product-img-large" />
                                 </div>
                             </div>
+                        </div>
+                    )}
+
+                    {/* Small Product Grid (Pill Style) */}
+                    <div className="best-seller-grid-small">
+                        {products.slice(1, 5).map((product) => (
+                            <Link to={`/products`} key={product.id} className="small-product-card">
+                                <div className="small-card-media">
+                                    <div className="small-card-circle"></div>
+                                    <img src={product.icon} alt={product.name} className="small-product-img" />
+                                </div>
+                                <div className="small-card-info">
+                                    <h4 className="small-product-name">{product.name}</h4>
+                                    <p className="small-product-category">{product.category}</p>
+                                    <span className="small-shop-btn">ดูรายละเอียด</span>
+                                </div>
+                            </Link>
                         ))}
                     </div>
-                </div>
-            </section>
 
-            {/* News and Activities Section - Facebook Page */}
-            <section className="news-activities section">
-                <div className="container">
-                    <div className="section-title">
-                        <h2>
-                            {language === 'th' ? 'ข่าวสารและ' : language === 'en' ? 'News &' : '新闻'}
-                            <span>{language === 'th' ? 'กิจกรรม' : language === 'en' ? 'Activities' : '活动'}</span>
-                        </h2>
-                    </div>
-
-                    <div className="facebook-carousel-wrapper">
-                        <button
-                            className="fb-nav-btn fb-nav-prev"
-                            onClick={() => scrollFb('left')}
-                            aria-label="Previous Post"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
-                        </button>
-
-                        <div className="facebook-feed-container" ref={fbContainerRef}>
-                            <iframe
-                                src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fthccenters%2Fposts%2Fpfbid029nwAwHNdzhYec6x2ZPCFa6un9vpxmY8hwZxHHXQxBhq7kZix5DgvTtQhrc9KRQqPl&show_text=true&width=350"
-                                width="350"
-                                height="600"
-                                style={{ border: 'none', overflow: 'hidden' }}
-                                scrolling="no"
-                                frameBorder="0"
-                                allowFullScreen={true}
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                title="Thai Herb Centers Facebook Post 1"
-                            />
-                            <iframe
-                                src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fthccenters%2Fposts%2Fpfbid0gzSN6WUbardbeVvwNBneeLbZ3eW92LnABHuVZmoyF4DyMv9KDsbojGYwSh1WAMMzl&show_text=true&width=350"
-                                width="350"
-                                height="600"
-                                style={{ border: 'none', overflow: 'hidden' }}
-                                scrolling="no"
-                                frameBorder="0"
-                                allowFullScreen={true}
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                title="Thai Herb Centers Facebook Post 2"
-                            />
-                            <iframe
-                                src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fthccenters%2Fposts%2Fpfbid02iaW2L8pSmPh6KixQpQ2V2iGGxvAT4RWUYtefW5M7Xbs7mZsbgzA5DuTFCR27fueyl&show_text=true&width=350"
-                                width="350"
-                                height="600"
-                                style={{ border: 'none', overflow: 'hidden' }}
-                                scrolling="no"
-                                frameBorder="0"
-                                allowFullScreen={true}
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                title="Thai Herb Centers Facebook Post 3"
-                            />
-                            <iframe
-                                src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fthccenters%2Fposts%2Fpfbid0Cn2v9jXatqRdFirHgdEBnNy9rPn7iFYE4XJB57X1RGxTFhxnFpspsBPMR15uA8qdl&show_text=true&width=350"
-                                width="350"
-                                height="600"
-                                style={{ border: 'none', overflow: 'hidden' }}
-                                scrolling="no"
-                                frameBorder="0"
-                                allowFullScreen={true}
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                title="Thai Herb Centers Facebook Post 4"
-                            />
-                            <iframe
-                                src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fthccenters%2Fposts%2Fpfbid0vUAUDCsNrU2ZoYRLwkotgkZbZWKy4JeoWnEi9caFRN9gNLRhGopnHoZRouTpo5bWl&show_text=true&width=350"
-                                width="350"
-                                height="600"
-                                style={{ border: 'none', overflow: 'hidden' }}
-                                scrolling="no"
-                                frameBorder="0"
-                                allowFullScreen={true}
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                title="Thai Herb Centers Facebook Post 5"
-                            />
-                        </div>
-
-                        <button
-                            className="fb-nav-btn fb-nav-next"
-                            onClick={() => scrollFb('right')}
-                            aria-label="Next Post"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M9 18l6-6-6-6" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            {/* CTA Section */}
-            <section className="cta section">
-                <div className="container">
-                    <div className="cta-box">
-                        <h2>
-                            {language === 'th' ? 'สนใจสร้างแบรนด์สมุนไพรของคุณ?'
-                                : language === 'en' ? 'Interested in creating your herbal brand?'
-                                    : '想创建您的草药品牌吗？'}
-                        </h2>
-                        <p>
-                            {language === 'th' ? 'ติดต่อเราเพื่อรับคำปรึกษาฟรี'
-                                : language === 'en' ? 'Contact us for free consultation'
-                                    : '联系我们获取免费咨询'}
-                        </p>
-                        <Link to="/contact" className="btn btn-primary">
-                            {t('navbar.contact')}
+                    <div className="view-more-container">
+                        <Link to="/products" className="view-more-btn">
+                            ดูสินค้าทั้งหมด <span className="arrow-icon">→</span>
                         </Link>
                     </div>
                 </div>
             </section>
+
+
+            {/* ==================== Service Welcome Strip ==================== */}
+            {/* ==================== Service Welcome Strip ==================== */}
+            <section className="welcome-strip">
+                <div className="scroll-internal-container">
+                    <div className="scroll-track">
+                        {/* Repeat text for scrolling effect */}
+                        <div className="welcome-text">
+                            บริการของเรา  รับทำ OEM , จำหน่าย , ขึ้นทะเบียน
+                        </div>
+                        <div className="welcome-text">
+                            บริการของเรา  รับทำ OEM , จำหน่าย , ขึ้นทะเบียน
+                        </div>
+                        <div className="welcome-text">
+                            บริการของเรา  รับทำ OEM , จำหน่าย , ขึ้นทะเบียน
+                        </div>
+                        <div className="welcome-text">
+                            บริการของเรา  รับทำ OEM , จำหน่าย , ขึ้นทะเบียน
+                        </div>
+                        <div className="welcome-text">
+                            บริการของเรา  รับทำ OEM , จำหน่าย , ขึ้นทะเบียน
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ==================== OEM Page Image Section ==================== */}
+            <section className="oem-page-image-section">
+                <div className="oem-page-container">
+                    <img src="/images/oempage.png" alt="OEM Services 1" className="oem-full-image" />
+                    <img src="/images/OEMpage1.png" alt="OEM Services 2" className="oem-full-image" />
+                    <img src="/images/OEMpage2.png" alt="OEM Services 3" className="oem-full-image" />
+                </div>
+            </section>
+
         </div>
     );
 };

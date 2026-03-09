@@ -4,6 +4,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import FloatingSocial from './components/FloatingSocial';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
@@ -23,6 +24,7 @@ function App() {
           <ScrollToTop />
           <div className="app">
             <Navbar />
+            <FloatingSocial />
             <main>
               <Routes>
                 <Route path="/" element={<Home />} />
